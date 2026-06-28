@@ -1,0 +1,1007 @@
+javascript:(function(){var el=document.createElement('html');el.innerHTML= <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AttentionRehab Studio - Premium Standalone Platform</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-main: #090d16;
+            --bg-card: #111827;
+            --border-color: #1f293d;
+            --accent-sustained: #4a90d9;
+            --accent-selective: #7b68ee;
+            --accent-alternating: #50c878;
+            --accent-divided: #ff8c69;
+            --text-main: #f8fafc;
+            --text-muted: #64748b;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            width: 100%;
+            max-width: 600px;
+            padding: 24px 20px 12px 20px;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(to right, #a5b4fc, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        main {
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .panel {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+
+        .hidden { display: none !important; }
+
+        /* Typography & Content UI */
+        h2 { margin-top: 0; font-size: 1.5rem; font-weight: 700; color: #f1f5f9; }
+        p { color: #94a3b8; font-size: 0.95rem; lineHeight: 1.6; }
+
+        .input-field {
+            width: 100%;
+            background-color: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px;
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+            box-sizing: border-box;
+            margin-top: 8px;
+        }
+
+        /* Buttons & Choices */
+        .btn {
+            width: 100%;
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            padding: 14px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+            display: block;
+            text-align: center;
+        }
+        .btn:hover { opacity: 0.95; transform: translateY(-1px); }
+        .btn-outline { background: transparent; border: 2px solid var(--border-color); color: #cbd5e1; }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+        .menu-card {
+            width: 100%;
+            text-align: left;
+            padding: 16px 20px;
+            border-radius: 16px;
+            background: #1e293b40;
+            border: 1px solid var(--border-color);
+            margin-bottom: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            color: inherit;
+        }
+        .menu-card:hover { border-color: #475569; background: #1e293b80; }
+
+        .icon-box {
+            font-size: 1.5rem;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #33415540;
+            flex-shrink: 0;
+        }
+
+        .info-block {
+            background: #1e293b40;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 16px;
+            border-left: 4px solid var(--accent-sustained);
+        }
+
+        /* Vector Interaction Canvas Layout */
+        .canvas-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #050811;
+            padding: 24px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+        #runtime-canvas {
+            background-color: #090d16;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            cursor: pointer;
+            max-width: 100%;
+        }
+
+        /* Strategy Elements */
+        .strategy-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 8px;
+            cursor: pointer;
+            background: #1e293b20;
+        }
+        .strategy-checkbox {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            border: 2px solid #475569;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .strategy-row.active { border-color: #6366f1; background: #6366f115; }
+        .strategy-row.active .strategy-checkbox { border-color: #6366f1; background: #6366f1; }
+
+        /* Sliders */
+        .slider-box { margin: 24px 0; }
+        .slider-header { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 8px; }
+        .pure-range { width: 100%; accent-color: #6366f1; cursor: pointer; }
+
+        /* Analytics Layout Elements */
+        .analytics-block {
+            background: #1e293b30;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        .analytics-score { font-size: 3rem; font-weight: 800; color: #50c878; }
+        .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+        .mini-card { background: #1e293b20; border: 1px solid var(--border-color); padding: 14px; border-radius: 12px; text-align: center; }
+
+        .chart-box {
+            background: #1e293b10;
+            border: 1px solid var(--border-color);
+            padding: 16px;
+            border-radius: 16px;
+            height: 200px;
+            position: relative;
+            margin-top: 16px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>AttentionRehab</h1>
+        <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;">Node Context: Kit</div>
+    </header>
+
+    <main>
+        <div id="screen-login" class="panel">
+            <div style="text-align: center; font-size: 2.5rem; margin-bottom: 10px;">🧠</div>
+            <h2 style="text-align: center;">Welcome Back</h2>
+            <p style="text-align: center; margin-bottom: 24px;">Cognitive Attention Rehabilitation Programme</p>
+            <div style="margin-bottom: 20px;">
+                <label style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Your Name</label>
+                <input type="text" id="input-username" class="input-field" placeholder="Enter identity label..." oninput="validateLogin()">
+            </div>
+            <button id="btn-login-submit" class="btn" disabled onclick="transitionToScreen('title')">Continue →</button>
+        </div>
+
+        <div id="screen-title" class="panel hidden">
+            <h2 id="hub-welcome-title" style="text-align: center;">Hello</h2>
+            <p style="text-align: center; margin-bottom: 24px;">Today's session will help train your attention skills through active canvas targeting paradigms and metacognitive tracking.</p>
+            <button class="btn" onclick="transitionToScreen('introduction')">Let's get started →</button>
+            <button id="btn-hub-history" class="btn btn-outline hidden" onclick="transitionToScreen('history')">View My Progress</button>
+        </div>
+
+        <div id="screen-introduction" class="panel hidden">
+            <h2>About This Programme</h2>
+            <div class="info-block" style="border-left-color: var(--accent-sustained);">
+                <div style="font-weight: 700; font-size: 0.9rem; color: var(--accent-sustained); margin-bottom: 4px;">📌 Systematic Paradigm Execution</div>
+                <div style="font-size: 0.85rem; color: #cbd5e1;">Select an aspect of operational attention, predict your target window velocity accuracy, and complete the interaction canvas.</div>
+            </div>
+            <div class="info-block" style="border-left-color: var(--accent-selective);">
+                <div style="font-weight: 700; font-size: 0.9rem; color: var(--accent-selective); margin-bottom: 4px;">🧠 Strategic Executive Control</div>
+                <div style="font-size: 0.85rem; color: #cbd5e1;">Deploy internal pacing, vocalisation elements, or structured scanning schemas to optimize processing performance.</div>
+            </div>
+            <button class="btn" onclick="transitionToScreen('attentionList')">Continue →</button>
+        </div>
+
+        <div id="screen-attentionList" class="panel hidden">
+            <h2>Types of Attention</h2>
+            <p style="margin-bottom: 20px;">Select an objective training vector for this node deployment:</p>
+            
+            <div class="menu-card" onclick="selectAttentionParadigm('sustained')">
+                <div class="icon-box" style="color: var(--accent-sustained);">🎯</div>
+                <div>
+                    <div style="font-weight: 700;">Sustained Attention</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">Maintaining continuous focus over an extended epoch.</div>
+                </div>
+            </div>
+            <div class="menu-card" onclick="selectAttentionParadigm('selective')">
+                <div class="icon-box" style="color: var(--accent-selective);">🔍</div>
+                <div>
+                    <div style="font-weight: 700;">Selective Attention</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">Isolating critical signals while blocking active distractors.</div>
+                </div>
+            </div>
+            <div class="menu-card" onclick="selectAttentionParadigm('alternating')">
+                <div class="icon-box" style="color: var(--accent-alternating);">🔄</div>
+                <div>
+                    <div style="font-weight: 700;">Alternating Attention</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">Shifting core cognitive sets fluidly between variant rule mappings.</div>
+                </div>
+            </div>
+            <div class="menu-card" onclick="selectAttentionParadigm('divided')">
+                <div class="icon-box" style="color: var(--accent-divided);">⚡</div>
+                <div>
+                    <div style="font-weight: 700;">Divided Attention</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">Simultaneous parallel processing of split input variables.</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-education" class="panel hidden">
+            <h2 id="edu-paradigm-title">Paradigm Context</h2>
+            <div id="edu-blocks-container"></div>
+            <button class="btn" style="margin-top: 10px;" onclick="transitionToScreen('exerciseList')">Proceed to Matrix Exercises →</button>
+        </div>
+
+        <div id="screen-exerciseList" class="panel hidden">
+            <h2>Choose an Exercise</h2>
+            <p id="exercise-list-desc">Exercises configured for target vector selection:</p>
+            <div id="exercise-cards-container"></div>
+            <button class="btn btn-outline" onclick="transitionToScreen('attentionList')">← Back</button>
+        </div>
+
+        <div id="screen-exerciseInstructions" class="panel hidden">
+            <h2 id="instructions-title">Exercise Configuration</h2>
+            <div class="info-block" id="block-instruction-text" style="border-left-color: #6366f1;"></div>
+            
+            <div style="margin: 20px 0;">
+                <label style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase;">Select Tactical Strategy Deployment:</label>
+                <div style="margin-top: 10px;" id="strategy-selection-container"></div>
+            </div>
+            <button class="btn" onclick="transitionToScreen('prediction')">Initialize Execution Protocols →</button>
+        </div>
+
+        <div id="screen-prediction" class="panel hidden">
+            <h2>Predict Vector Performance</h2>
+            <p>Establish your expected alignment scaling index before activating the simulation node window.</p>
+            
+            <div class="slider-box">
+                <div class="slider-header">
+                    <span>Expected Performance Accuracy Target</span>
+                    <span id="label-prediction-value">50%</span>
+                </div>
+                <input type="range" id="range-prediction" class="pure-range" min="0" max="100" value="50" oninput="updatePredictionLabel(this.value)">
+            </div>
+            
+            <button class="btn" onclick="transitionToScreen('exercise')">Activate Real-Time Canvas Run →</button>
+        </div>
+
+        <div id="screen-exercise" class="panel hidden">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                <h3 id="runtime-exercise-title" style="margin:0; font-size: 1.1rem;">Active Target Hunt Matrix</h3>
+                <span id="runtime-strategy-pill" style="font-size: 0.75rem; background: #22c55e20; color: #22c55e; padding: 4px 10px; border-radius: 20px; font-weight: 600;">Pacing Strategy Active</span>
+            </div>
+            
+            <div class="canvas-container">
+                <canvas id="runtime-canvas" width="400" height="400" onclick="handleCanvasInteraction(event)"></canvas>
+            </div>
+            <div id="runtime-live-feedback" style="text-align: center; font-size: 0.9rem; color: #6366f1; font-weight: 600;">Locking fixation points...</div>
+        </div>
+
+        <div id="screen-selfRating" class="panel hidden">
+            <h2>Post-Evaluation Calibration</h2>
+            <p>Assess your perceived response score before unlocking validation data matrices.</p>
+            
+            <div class="slider-box">
+                <div class="slider-header">
+                    <span>Perceived Evaluation Accuracy</span>
+                    <span id="label-rating-value">50%</span>
+                </div>
+                <input type="range" id="range-rating" class="pure-range" min="0" max="100" value="50" oninput="updateRatingLabel(this.value)">
+            </div>
+            
+            <button class="btn" onclick="processSessionDataAndTransition()">Unlock Statistical Matrix →</button>
+        </div>
+
+        <div id="screen-results" class="panel hidden">
+            <h2>Session Performance Log</h2>
+            
+            <div class="analytics-block">
+                <label style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600;">Global Accuracy Index Score</label>
+                <div id="analytics-primary-pct" class="analytics-score">0%</div>
+                <div id="analytics-message-banner" style="font-size: 1.1rem; font-weight: 600; margin-top: 4px;">Evaluating Calibration...</div>
+            </div>
+
+            <div class="mini-grid">
+                <div class="mini-card">
+                    <div style="font-size: 1.3rem; font-weight: 700; color: #4a90d9;" id="analytics-stat-prediction">50%</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">Prediction Target</div>
+                </div>
+                <div class="mini-card">
+                    <div style="font-size: 1.3rem; font-weight: 700; color: #7b68ee;" id="analytics-stat-rating">50%</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">Perceived Perception</div>
+                </div>
+            </div>
+
+            <div id="analytics-awareness-education" class="info-block" style="border-left-color: #f59e0b; background: #f59e0b0a; color: #f59e0b; font-size: 0.85rem;">
+                Calibration differential exceeds variance targets. Regular engagement aligns internal self-awareness parameters with mechanical reality indexes.
+            </div>
+
+            <div class="chart-box">
+                <canvas id="canvas-trend-chart"></canvas>
+            </div>
+
+            <button class="btn" style="margin-top: 20px;" onclick="transitionToScreen('repeat')">Complete Calibration Session</button>
+        </div>
+
+        <div id="screen-repeat" class="panel hidden">
+            <div style="text-align: center; font-size: 2.5rem; margin-bottom: 10px;">🌟</div>
+            <h2 style="text-align: center;">Session Logged</h2>
+            <p style="text-align: center;" id="repeat-banner-text">Every evaluation updates the underlying metacognitive tracking database.</p>
+            
+            <button class="btn" onclick="transitionToScreen('attentionList')">Execute Alternating Exercise Paradigm</button>
+            <button class="btn btn-outline" onclick="transitionToScreen('history')">Review Historical Performance Indexes</button>
+            <button class="btn btn-outline" style="border-color: #ef444450; color: #ef4444;" onclick="resetApplicationState()">Log Out System</button>
+        </div>
+
+        <div id="screen-history" class="panel hidden">
+            <h2>Historical Progression Records</h2>
+            <div id="history-stack-ledger" style="max-height: 320px; overflow-y: auto; margin-bottom: 20px;"></div>
+            <button class="btn btn-outline" onclick="transitionToScreen('repeat')">Return to System Hub</button>
+        </div>
+    </main>
+
+    <script>
+        // System Paradigms Config Database Archetype Mapping
+        const PARADIGM_MANIFESTO = {
+            sustained: {
+                name: "Sustained Attention", icon: "🎯", color: "#4a90d9",
+                why: "Sustained vigilance forms the foundation of operational memory. Decreased performance directly degrades serial tracking processing speed.",
+                what: "The biological execution matrix required to process singular visual input parameters across static temporal durations.",
+                realLife: "Extended documentation processing, spatial vector navigation alignment, or sequential tracking schemas."
+            },
+            selective: {
+                name: "Selective Attention", icon: "🔍", color: "#7b68ee",
+                why: "Enables signal isolation within high-noise structural operational settings.",
+                what: "The executive focus gating required to filter contextually essential variables from continuous arrays of interactive fields.",
+                realLife: "Target identification within noisy data platforms, pattern tracking amid high spatial frequency variance."
+            },
+            alternating: {
+                name: "Alternating Attention", icon: "🔄", color: "#50c878",
+                why: "Directly modulates executive contextual switching friction, optimizing task reconfiguration costs.",
+                what: "Fluid mental execution adaptation when transitioning processing algorithms between discrete rule matrices.",
+                realLife: "Simultaneous process management execution, toggling code assembly parsing loops while tracking system notifications."
+            },
+            divided: {
+                name: "Divided Attention", icon: "⚡", color: "#ff8c69",
+                why: "Critical execution architecture required to process concurrent multi-stream inputs.",
+                what: "The system volume distribution capacity executing synchronized management across asynchronous parameters.",
+                realLife: "Real-time process telemetry diagnostics combined with synchronous audio confirmation protocols."
+            }
+        };
+
+        const EXERCISE_CATALOGUE = {
+            sustained: [
+                { id: "matching", name: "High-Fidelity Symbol Matching", desc: "Isolate and flag localized matching target geometry items within random fields." },
+                { id: "oddOneOut", name: "Structural Anomalous Sorting", desc: "Identify anomalous categorical entities across varying contextual blocks." }
+            ],
+            selective: [
+                { id: "targeting", name: "Signal Isolation Alpha Hunt", desc: "Execute target discrimination vectors across specialized alphanumeric configurations." }
+            ],
+            alternating: [
+                { id: "coding", name: "Operational Rule Multi-Coding", desc: "Translate targeted spatial elements under active dynamic rule array transitions." }
+            ],
+            divided: [
+                { id: "dualTask", name: "Asynchronous Dual-Stream Tracking", desc: "Track visual polygon mutation variables while counting sensory flash anomalies." }
+            ]
+        };
+
+        const CORE_STRATEGIES = [
+            "Continuous overt verbal orchestration pacing.",
+            "Visual quadrant scanning patterns (Left-to-Right).",
+            "Sub-vocal mental rehearsal loop initialization.",
+            "Tactile finger-tracking position indexing."
+        ];
+
+        // Global State Engines
+        let appState = {
+            user: "",
+            currentParadigm: null,
+            currentExercise: null,
+            selectedStrategy: CORE_STRATEGIES[0],
+            predictionValue: 50,
+            ratingValue: 50,
+            sessionHistory: [
+                { paradigm: 'sustained', exercise: 'High-Fidelity Symbol Matching', prediction: 60, rating: 65, actualScore: 70, date: "28/06/2026" },
+                { paradigm: 'selective', exercise: 'Signal Isolation Alpha Hunt', prediction: 75, rating: 70, actualScore: 80, date: "28/06/2026" }
+            ],
+            runtimeEngine: {
+                targets: [],
+                gridObjects: [],
+                userInteractions: {},
+                currentStepIndex: 0,
+                maxStepEpochs: 8,
+                scoreHits: 0,
+                scoreErrors: 0,
+                dualActiveShape: "●",
+                dualFlashCounter: 0,
+                dualUserFlashInput: 0,
+                dualShapeMutated: false
+            }
+        };
+
+        let runtimeLoopTimer = null;
+
+        // Interface Navigation Logic Routing
+        function transitionToScreen(screenId) {
+            document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
+            const destination = document.getElementById(`screen-${screenId}`);
+            if (destination) destination.classList.remove('hidden');
+
+            if (screenId === 'title') {
+                document.getElementById('hub-welcome-title').innerText = `Hello, ${appState.user} 👋`;
+                if (appState.sessionHistory.length > 0) document.getElementById('btn-hub-history').classList.remove('hidden');
+            }
+            if (screenId === 'exerciseInstructions') {
+                renderStrategySelectionInterface();
+            }
+            if (screenId === 'exercise') {
+                initializeRuntimeEvaluationEngine();
+            }
+            if (screenId === 'history') {
+                renderHistoricalLedgerStack();
+            }
+        }
+
+        function validateLogin() {
+            const val = document.getElementById('input-username').value.trim();
+            document.getElementById('btn-login-submit').disabled = (val.length === 0);
+            appState.user = val;
+        }
+
+        function selectAttentionParadigm(paradigmId) {
+            appState.currentParadigm = paradigmId;
+            const context = PARADIGM_MANIFESTO[paradigmId];
+            document.getElementById('edu-paradigm-title').innerText = context.name;
+            
+            let html = `
+                <div class="info-block" style="border-left-color: ${context.color}">
+                    <div style="font-weight:700; font-size:0.8rem; color:${context.color}; text-transform:uppercase; margin-bottom:4px;">Clinical Importance</div>
+                    <div style="font-size:0.9rem; color:#e2e8f0;">${context.why}</div>
+                </div>
+                <div class="info-block" style="border-left-color: ${context.color}">
+                    <div style="font-weight:700; font-size:0.8rem; color:${context.color}; text-transform:uppercase; margin-bottom:4px;">Mechanics Framework</div>
+                    <div style="font-size:0.9rem; color:#e2e8f0;">${context.what}</div>
+                </div>
+                <div class="info-block" style="border-left-color: ${context.color}">
+                    <div style="font-weight:700; font-size:0.8rem; color:${context.color}; text-transform:uppercase; margin-bottom:4px;">Operational Setting Real-World Conversion</div>
+                    <div style="font-size:0.9rem; color:#e2e8f0;">${context.realLife}</div>
+                </div>
+            `;
+            document.getElementById('edu-blocks-container').innerHTML = html;
+            transitionToScreen('education');
+        }
+
+        function transitionToScreenExerciseList() {
+            const container = document.getElementById('exercise-cards-container');
+            container.innerHTML = "";
+            const items = EXERCISE_CATALOGUE[appState.currentParadigm] || [];
+            
+            items.forEach(ex => {
+                let div = document.createElement('div');
+                div.className = "menu-card";
+                div.onclick = () => {
+                    appState.currentExercise = ex;
+                    document.getElementById('instructions-title').innerText = ex.name;
+                    document.getElementById('block-instruction-text').innerText = ex.desc;
+                    transitionToScreen('exerciseInstructions');
+                };
+                div.innerHTML = `<div><div style="font-weight:700;">${ex.name}</div><div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">${ex.desc}</div></div>`;
+                container.appendChild(div);
+            });
+            
+            transitionToScreen('exerciseList');
+        }
+        // Override step shortcut reference line inside static layout context
+        window.transitionToScreenOriginal = transitionToScreen;
+        transitionToScreen = function(id) {
+            if (id === 'exerciseList') { transitionToScreenExerciseList(); }
+            else { window.transitionToScreenOriginal(id); }
+        };
+
+        function renderStrategySelectionInterface() {
+            const container = document.getElementById('strategy-selection-container');
+            container.innerHTML = "";
+            CORE_STRATEGIES.forEach(strat => {
+                let activeClass = (appState.selectedStrategy === strat) ? "active" : "";
+                let row = document.createElement('div');
+                row.className = `strategy-row ${activeClass}`;
+                row.onclick = () => {
+                    appState.selectedStrategy = strat;
+                    renderStrategySelectionInterface();
+                };
+                row.innerHTML = `<div class="strategy-checkbox"></div><span style="font-size:0.9rem;">${strat}</span>`;
+                container.appendChild(row);
+            });
+        }
+
+        function updatePredictionLabel(val) {
+            appState.predictionValue = parseInt(val);
+            document.getElementById('label-prediction-value').innerText = `${val}%`;
+        }
+
+        function updateRatingLabel(val) {
+            appState.ratingValue = parseInt(val);
+            document.getElementById('label-rating-value').innerText = `${val}%`;
+        }
+
+        // =====================================================================
+        // HIGH-FIDELITY VECTOR RUNTIME RENDERING ENGINES (CANVAS CORE)
+        // =====================================================================
+        function clearCanvasContext(ctx, canvas) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            // Ambient Geometric Fixation Reticle Alignment Math
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(canvas.width / 2, 0); ctx.lineTo(canvas.width / 2, canvas.height);
+            ctx.moveTo(0, canvas.height / 2); ctx.lineTo(canvas.width, canvas.height / 2);
+            ctx.stroke();
+        }
+
+        function drawHighFidelityVectorGlyph(ctx, x, y, type, color, size = 26, isHighlighted = false) {
+            ctx.save();
+            ctx.fillStyle = color;
+            ctx.shadowBlur = isHighlighted ? 20 : 0;
+            ctx.shadowColor = color;
+            ctx.beginPath();
+
+            if (type === '★') {
+                let spikes = 5, outerRadius = size, innerRadius = size / 2;
+                let rot = Math.PI / 2 * 3, cx = x, cy = y, step = Math.PI / spikes;
+                ctx.moveTo(cx, cy - outerRadius);
+                for (let i = 0; i < spikes; i++) {
+                    ctx.lineTo(cx + Math.cos(rot) * outerRadius, cy + Math.sin(rot) * outerRadius); rot += step;
+                    ctx.lineTo(cx + Math.cos(rot) * innerRadius, cy + Math.sin(rot) * innerRadius); rot += step;
+                }
+                ctx.lineTo(cx, cy - outerRadius); ctx.closePath(); ctx.fill();
+            } else if (type === '●') {
+                ctx.arc(x, y, size, 0, Math.PI * 2); ctx.fill();
+            } else if (type === '▲') {
+                ctx.moveTo(x, y - size); ctx.lineTo(x + size, y + size); ctx.lineTo(x - size, y + size); ctx.closePath(); ctx.fill();
+            } else if (type === '■') {
+                ctx.rect(x - size, y - size, size * 2, size * 2); ctx.fill();
+            } else {
+                // Alphanumeric Vector Types Typography Processing
+                ctx.font = `bold ${size * 1.3}px -apple-system, sans-serif`;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(type, x, y);
+            }
+            ctx.restore();
+        }
+
+        function initializeRuntimeEvaluationEngine() {
+            const canvas = document.getElementById('runtime-canvas');
+            const ctx = canvas.getContext('2d');
+            const feedback = document.getElementById('runtime-live-feedback');
+            
+            document.getElementById('runtime-exercise-title').innerText = appState.currentExercise.name;
+            document.getElementById('runtime-strategy-pill').innerText = `Strategy: ${appState.selectedStrategy.split(' ')[0]}`;
+            
+            // Re-initialise Metric Structs
+            appState.runtimeEngine.currentStepIndex = 0;
+            appState.runtimeEngine.scoreHits = 0;
+            appState.runtimeEngine.scoreErrors = 0;
+            appState.runtimeEngine.userInteractions = {};
+            appState.runtimeEngine.gridObjects = [];
+            
+            const exId = appState.currentExercise.id;
+            clearCanvasContext(ctx, canvas);
+            
+            if (exId === 'matching' || exId === 'targeting') {
+                feedback.innerText = "Isolate elements matching reference architecture...";
+                appState.runtimeEngine.targets = (exId === 'matching') ? ['★'] : ['A'];
+                
+                // Build Matrix Scatter Array Coordinates
+                let tokens = (exId === 'matching') ? ['★', '●', '▲', '■', '★'] : ['A', 'B', 'C', 'D', 'A', 'E', 'A'];
+                let index = 0;
+                for (let r = 0; r < 4; r++) {
+                    for (let c = 0; c < 4; c++) {
+                        let t = tokens[Math.floor(Math.random() * tokens.length)];
+                        appState.runtimeEngine.gridObjects.push({
+                            id: index++, x: 50 + c * 100, y: 70 + r * 90, type: t,
+                            color: appState.runtimeEngine.targets.includes(t) ? '#6366f1' : '#475569', flagged: false
+                        });
+                    }
+                }
+                renderMatrixVectorField(ctx, canvas);
+            } 
+            else if (exId === 'oddOneOut') {
+                feedback.innerText = "Locate anomalous vector dimension geometry...";
+                let anomalyRow = Math.floor(Math.random() * 4);
+                let index = 0;
+                for (let r = 0; r < 4; r++) {
+                    let isAnomalousRow = (r === anomalyRow);
+                    for (let c = 0; c < 4; c++) {
+                        let isAnomalousToken = (isAnomalousRow && c === 2);
+                        let shape = isAnomalousToken ? '■' : '●';
+                        appState.runtimeEngine.gridObjects.push({
+                            id: index++, x: 50 + c * 100, y: 50 + r * 100, type: shape,
+                            color: isAnomalousToken ? '#ff8c69' : '#4a90d9', isTarget: isAnomalousToken, flagged: false
+                        });
+                    }
+                }
+                renderMatrixVectorField(ctx, canvas);
+            }
+            else if (exId === 'coding') {
+                appState.runtimeEngine.targets = ['★'];
+                executeSequentialCodingStep(ctx, canvas, feedback);
+            }
+            else if (exId === 'dualTask') {
+                appState.runtimeEngine.dualFlashCounter = 0;
+                appState.runtimeEngine.dualShapeMutated = false;
+                appState.runtimeEngine.dualActiveShape = "●";
+                executeAsynchronousDualIteration(ctx, canvas, feedback);
+            }
+        }
+
+        function renderMatrixVectorField(ctx, canvas) {
+            clearCanvasContext(ctx, canvas);
+            // Draw Reference Panel Geometry standard configurations
+            if (appState.currentExercise.id === 'matching' || appState.currentExercise.id === 'targeting') {
+                ctx.fillStyle = '#1e293b50';
+                ctx.fillRect(10, 10, canvas.width - 20, 34);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '12px sans-serif';
+                ctx.fillText(`TARGET NODE OBJECT REFERENCE SELECTION:`, 24, 30);
+                drawHighFidelityVectorGlyph(ctx, canvas.width - 40, 26, appState.runtimeEngine.targets[0], '#6366f1', 12);
+            }
+            
+            appState.runtimeEngine.gridObjects.forEach(obj => {
+                drawHighFidelityVectorGlyph(ctx, obj.x, obj.y, obj.type, obj.color, 20, obj.flagged);
+            });
+        }
+
+        function executeSequentialCodingStep(ctx, canvas, feedback) {
+            if (appState.runtimeEngine.currentStepIndex >= appState.runtimeEngine.maxStepEpochs) {
+                concludeVectorParadigmRun();
+                return;
+            }
+            clearCanvasContext(ctx, canvas);
+            feedback.innerText = `Epoch Step ${appState.runtimeEngine.currentStepIndex + 1} of ${appState.runtimeEngine.maxStepEpochs}. Assess target matrix rule:`;
+            
+            // Draw Reference Rule Map Key Layout Frame
+            let isReversedRule = (appState.runtimeEngine.currentStepIndex >= 4);
+            ctx.fillStyle = isReversedRule ? '#ef444415' : '#10b98115';
+            ctx.fillRect(10, 10, canvas.width - 20, 44);
+            ctx.fillStyle = isReversedRule ? '#ef4444' : '#10b981';
+            ctx.font = 'bold 11px sans-serif';
+            ctx.fillText(isReversedRule ? "RULE SET: TRANSPOSED REVERSE KEY (★=4, ●=3)" : "RULE SET: STANDARD SYSTEM KEY (★=1, ●=2)", 20, 36);
+
+            // Draw Central Active Probe
+            let currentProbe = (Math.random() < 0.5) ? '★' : '●';
+            appState.runtimeEngine.activeProbeType = currentProbe;
+            drawHighFidelityVectorGlyph(ctx, canvas.width / 2, canvas.height / 2, currentProbe, '#6366f1', 40, true);
+
+            // Interface Input Action Buttons Map Positions Coordinates Setup
+            appState.runtimeEngine.gridObjects = [
+                { id: 1, x: 100, y: 320, type: '1', color: '#334155' },
+                { id: 2, x: 160, y: 320, type: '2', color: '#334155' },
+                { id: 3, x: 240, y: 320, type: '3', color: '#334155' },
+                { id: 4, x: 300, y: 320, type: '4', color: '#334155' }
+            ];
+            appState.runtimeEngine.gridObjects.forEach(btn => {
+                ctx.fillStyle = btn.color;
+                ctx.fillRect(btn.x - 20, btn.y - 20, 40, 40);
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 16px sans-serif';
+                ctx.fillText(btn.type, btn.x - 5, btn.y + 5);
+            });
+        }
+
+        function executeAsynchronousDualIteration(ctx, canvas, feedback) {
+            let iterationCount = 0;
+            appState.runtimeEngine.dualShapeMutated = false;
+            
+            runtimeLoopTimer = setInterval(() => {
+                if (iterationCount >= 6) {
+                    clearInterval(runtimeLoopTimer);
+                    promptDualTaskResolutionInterface(ctx, canvas, feedback);
+                    return;
+                }
+                clearCanvasContext(ctx, canvas);
+                
+                // Deterministic visual mutation rules engine mapping
+                let currentShape = "●";
+                if (iterationCount > 2 && Math.random() < 0.5) {
+                    currentShape = "■";
+                    appState.runtimeEngine.dualShapeMutated = true;
+                }
+                appState.runtimeEngine.dualActiveShape = currentShape;
+
+                let isFlashedFrame = (Math.random() < 0.5);
+                if (isFlashedFrame) {
+                    appState.runtimeEngine.dualFlashCounter++;
+                }
+
+                drawHighFidelityVectorGlyph(ctx, canvas.width / 2, canvas.height / 2, currentShape, isFlashedFrame ? '#f59e0b' : '#6366f1', 50, isFlashedFrame);
+                feedback.innerText = `Monitoring sensory track pipeline... Count glow variations!`;
+                iterationCount++;
+            }, 900);
+        }
+
+        function promptDualTaskResolutionInterface(ctx, canvas, feedback) {
+            clearCanvasContext(ctx, canvas);
+            feedback.innerText = "Telemetry engine processing ended. Input validation results:";
+            
+            ctx.fillStyle = '#fff';
+            ctx.font = '14px sans-serif';
+            ctx.fillText("Structural Prompt: Did center geometric profile mutate?", 30, 80);
+
+            // Render Multi-Option Intersect Triggers
+            appState.runtimeEngine.gridObjects = [
+                { id: 'yes', x: 120, y: 130, width: 70, height: 34, text: "YES", color: '#1e293b' },
+                { id: 'no', x: 210, y: 130, width: 70, height: 34, text: "NO", color: '#1e293b' }
+            ];
+
+            appState.runtimeEngine.gridObjects.forEach(btn => {
+                ctx.fillStyle = btn.color;
+                ctx.fillRect(btn.x, btn.y, btn.width, btn.height);
+                ctx.fillStyle = '#fff';
+                ctx.fillText(btn.text, btn.x + 22, btn.y + 22);
+            });
+        }
+
+        function handleCanvasInteraction(event) {
+            const canvas = document.getElementById('runtime-canvas');
+            const rect = canvas.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+            const ctx = canvas.getContext('2d');
+            const feedback = document.getElementById('runtime-live-feedback');
+
+            const exId = appState.currentExercise.id;
+
+            if (exId === 'matching' || exId === 'targeting' || exId === 'oddOneOut') {
+                // Multi-Target Collision Intersection Mapping Loops
+                appState.runtimeEngine.gridObjects.forEach(obj => {
+                    let distance = Math.sqrt((x - obj.x)**2 + (y - obj.y)**2);
+                    if (distance <= 24 && !obj.flagged) {
+                        obj.flagged = true;
+                        if (exId === 'oddOneOut') {
+                            if (obj.isTarget) appState.runtimeEngine.scoreHits = 100;
+                            concludeVectorParadigmRun();
+                        } else {
+                            if (appState.runtimeEngine.targets.includes(obj.type)) {
+                                appState.runtimeEngine.scoreHits++;
+                                feedback.innerText = `Valid target collision locked!`;
+                            } else {
+                                appState.runtimeEngine.scoreErrors++;
+                                feedback.innerText = `Invalid distraction noise collision registered.`;
+                            }
+                            renderMatrixVectorField(ctx, canvas);
+                            
+                            // Check if field clear condition is satisfied
+                            let totalTargetsRemaining = appState.runtimeEngine.gridObjects.filter(o => appState.runtimeEngine.targets.includes(o.type) && !o.flagged).length;
+                            if (totalTargetsRemaining === 0) concludeVectorParadigmRun();
+                        }
+                    }
+                });
+            }
+            else if (exId === 'coding') {
+                appState.runtimeEngine.gridObjects.forEach(btn => {
+                    if (x >= btn.x - 20 && x <= btn.x + 20 && y >= btn.y - 20 && y <= btn.y + 20) {
+                        let isReversed = (appState.runtimeEngine.currentStepIndex >= 4);
+                        let probe = appState.runtimeEngine.activeProbeType;
+                        let validMapping = '1';
+                        
+                        if (!isReversed) {
+                            validMapping = (probe === '★') ? '1' : '2';
+                        } else {
+                            validMapping = (probe === '★') ? '4' : '3';
+                        }
+
+                        if (btn.type === validMapping) appState.runtimeEngine.scoreHits++;
+                        else appState.runtimeEngine.scoreErrors++;
+
+                        appState.runtimeEngine.currentStepIndex++;
+                        executeSequentialCodingStep(ctx, canvas, feedback);
+                    }
+                });
+            }
+            else if (exId === 'dualTask') {
+                appState.runtimeEngine.gridObjects.forEach(btn => {
+                    if (x >= btn.x && x <= btn.x + btn.width && y >= btn.y && y <= btn.y + btn.height) {
+                        let userGuessedMutation = (btn.id === 'yes');
+                        if (userGuessedMutation === appState.runtimeEngine.dualShapeMutated) {
+                            appState.runtimeEngine.scoreHits = 100; 
+                        } else {
+                            appState.runtimeEngine.scoreHits = 20;
+                        }
+                        concludeVectorParadigmRun();
+                    }
+                });
+            }
+        }
+
+        function concludeVectorParadigmRun() {
+            clearInterval(runtimeLoopTimer);
+            transitionToScreen('selfRating');
+        }
+
+        // =====================================================================
+        // DATA PACKET MATRIX AGGREGATION & ANALYTICS ENGINES
+        // =====================================================================
+        function processSessionDataAndTransition() {
+            let finalPercentageCalculated = 0;
+            const exId = appState.currentExercise.id;
+
+            if (exId === 'matching' || exId === 'targeting') {
+                let totalPossibleHits = appState.runtimeEngine.gridObjects.filter(o => appState.runtimeEngine.targets.includes(o.type)).length;
+                let activeDeductions = appState.runtimeEngine.scoreErrors * 10;
+                finalPercentageCalculated = Math.max(0, Math.round(((appState.runtimeEngine.scoreHits / totalPossibleHits) * 100) - activeDeductions));
+            } else if (exId === 'coding') {
+                finalPercentageCalculated = Math.round((appState.runtimeEngine.scoreHits / appState.runtimeEngine.maxStepEpochs) * 100);
+            } else {
+                finalPercentageCalculated = appState.runtimeEngine.scoreHits; // Direct mapped scores
+            }
+
+            // Assemble Packet Structure Manifest
+            let sessionRecord = {
+                paradigm: appState.currentParadigm,
+                exercise: appState.currentExercise.name,
+                prediction: appState.predictionValue,
+                rating: appState.ratingValue,
+                actualScore: finalPercentageCalculated,
+                date: new Date().toLocaleDateString('en-GB')
+            };
+
+            appState.sessionHistory.push(sessionRecord);
+
+            // Feed Metrics UI Layout Points
+            document.getElementById('analytics-primary-pct').innerText = `${finalPercentageCalculated}%`;
+            document.getElementById('analytics-stat-prediction').innerText = `${appState.predictionValue}%`;
+            document.getElementById('analytics-stat-rating').innerText = `${appState.ratingValue}%`;
+
+            let banner = document.getElementById('analytics-message-banner');
+            if (finalPercentageCalculated >= 80) { banner.innerText = "🎯 Exceptional Task Target Lock!"; banner.style.color = "#50c878"; }
+            else if (finalPercentageCalculated >= 50) { banner.innerText = "👍 Steady Focus Track Maintained"; banner.style.color = "#4a90d9"; }
+            else { banner.innerText = "💪 Rehabilitation Routine Iteration Required"; banner.style.color = "#ff8c69"; }
+
+            // Calibrate Metacognitive Variance Analysis Message Blocks
+            let trackingGap = Math.abs(finalPercentageCalculated - appState.predictionValue);
+            let contextEducationBlock = document.getElementById('analytics-awareness-education');
+            if (trackingGap <= 15) {
+                contextEducationBlock.innerText = "✓ Excellent Metacognitive Awareness: Your operational prediction accurately matches structural performance matrix indicators.";
+                contextEducationBlock.style.borderColor = "#50c878"; contextEducationBlock.style.color = "#50c878";
+            } else {
+                contextEducationBlock.innerText = "💡 Calibration Disparity Detected: A variance gap exists between predicted target states and numerical validation output. Ongoing session looping corrects this trend.";
+                contextEducationBlock.style.borderColor = "#f59e0b"; contextEducationBlock.style.color = "#f59e0b";
+            }
+
+            transitionToScreen('results');
+            setTimeout(renderAnalyticsTrendVisualizationLine, 100);
+        }
+
+        function renderAnalyticsTrendVisualizationLine() {
+            const ctx = document.getElementById('canvas-trend-chart').getContext('2d');
+            let dataPoints = appState.sessionHistory.map(h => h.actualScore);
+            let labelPoints = appState.sessionHistory.map((_, i) => `Run ${i + 1}`);
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labelPoints,
+                    datasets: [{
+                        data: dataPoints,
+                        borderColor: '#6366f1',
+                        backgroundColor: 'rgba(99, 102, 241, 0.05)',
+                        borderWidth: 2,
+                        tension: 0.15,
+                        fill: true,
+                        pointBackgroundColor: '#6366f1'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { min: 0, max: 100, grid: { color: '#1e293b' }, ticks: { color: '#64748b', font: { size: 9 } } },
+                        x: { grid: { color: '#1e293b' }, ticks: { color: '#64748b', font: { size: 9 } } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function renderHistoricalLedgerStack() {
+            const container = document.getElementById('history-stack-ledger');
+            container.innerHTML = "";
+            
+            if (appState.sessionHistory.length === 0) {
+                container.innerHTML = "<div style='text-align:center; color:var(--text-muted); padding:20px;'>No telemetry logs indexed.</div>";
+                return;
+            }
+
+            appState.sessionHistory.forEach(s => {
+                let div = document.createElement('div');
+                div.className = "mini-card";
+                div.style.textAlign = "left";
+                div.style.marginBottom = "8px";
+                div.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-weight:700; font-size:0.9rem;">${s.exercise}</span>
+                        <span style="font-weight:900; color:#50c878; font-size:1.1rem;">${s.actualScore}%</span>
+                    </div>
+                    <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">
+                        Paradigm Vector: ${s.paradigm.toUpperCase()} | Predicted: ${s.prediction}% | Perceived: ${s.rating}%
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function resetApplicationState() {
+            appState.user = "";
+            appState.sessionHistory = [];
+            document.getElementById('input-username').value = "";
+            document.getElementById('btn-login-submit').disabled = true;
+            transitionToScreen('login');
+        }
+    </script>
+</body>
+</html>
+;var win=window.open();win.document.write(el.outerHTML);win.document.close();})();
